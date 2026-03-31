@@ -21,6 +21,10 @@ class ChatRequest(BaseModel):
     message: str
 
 
+def _get_booksnap_api_base_url() -> str:
+    return os.getenv("BOOKSNAP_API_BASE_URL", "http://localhost:8080").rstrip("/")
+
+
 def _init_user_history(req: ChatRequest) -> None:
     if req.user_id not in user_histories:
         user_histories[req.user_id] = [{
@@ -82,7 +86,7 @@ def _prepare_chat_context(req: ChatRequest) -> tuple[list[dict], list[dict]]:
     if not profile or len(profile["embeddings"]) == 0:
         print("📌 임베딩 없음:")
         spring_res = requests.get(
-            "http://localhost:8080/api/booksnap/reviews",
+            f"{_get_booksnap_api_base_url()}/api/booksnap/reviews",
             params={"page": 0, "size": 2, "sort": "trend"}
         )
         if spring_res.status_code != 200:

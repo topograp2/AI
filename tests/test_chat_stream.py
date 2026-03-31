@@ -59,9 +59,23 @@ def _make_chunk(content: str):
 
 class ChatStreamTests(unittest.TestCase):
     def setUp(self):
+        self.original_base_url = os.environ.get("BOOKSNAP_API_BASE_URL")
         self.chat_module = _load_chat_module()
         self.chat_module.user_histories.clear()
         self.client = _build_test_client(self.chat_module)
+
+    def tearDown(self):
+        if self.original_base_url is None:
+            os.environ.pop("BOOKSNAP_API_BASE_URL", None)
+        else:
+            os.environ["BOOKSNAP_API_BASE_URL"] = self.original_base_url
+
+    def test_booksnap_base_url_comes_from_env(self):
+        os.environ["BOOKSNAP_API_BASE_URL"] = "http://example.com/"
+        self.assertEqual(
+            self.chat_module._get_booksnap_api_base_url(),
+            "http://example.com",
+        )
 
     def test_chat_stream_success_emits_chunk_and_done_events(self):
         book_cards = [{"title": "Book A", "bookId": 1, "bookImageUrl": "img"}]
